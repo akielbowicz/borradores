@@ -129,7 +129,7 @@ note-from-file categoria archivo mensaje="":
     filename=$(basename "{{archivo}}")
     dest="$dir/$filename"
     cp "{{archivo}}" "$dest"
-    msg="${mensaje:-Agregar $categoria: $filename}"
+    msg="${mensaje:-Agregar {{categoria}}: $filename}"
     just _commit "$dest" "$msg"
 
 # Agent-friendly: pipe content to create note
@@ -155,7 +155,7 @@ note-stdin categoria titulo:
         echo ""
         cat
     } > "$dest"
-    just _commit "$dest" "Agregar $categoria: {{titulo}}"
+    just _commit "$dest" "Agregar {{categoria}}: {{titulo}}"
 
 # Editar una nota (usa zk edit con búsqueda interactiva)
 edit query="":
