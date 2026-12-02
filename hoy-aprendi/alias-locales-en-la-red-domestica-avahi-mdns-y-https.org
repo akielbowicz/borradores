@@ -1,0 +1,49 @@
+#+TITLE: Alias locales en la red domestica: avahi, mDNS y HTTPS
+#+DATE: 2026-12-02
+
+* Cómo referirse a servicios locales sin escribir IPs
+
+Tres niveles, de cero configuración a completo:
+
+** 1. mDNS / avahi — nombre por máquina (=bluefin.local=)
+
+Bluefin trae =avahi-daemon= activo de fábrica (Fedora desktop lo usa
+para descubrir impresoras; =nss-mdns= resuelve =.local=). Cero
+configuración.
+
+- La resolución es *por aplicación*: Firefox en Android implementa
+  mDNS propio y resuelve =.local=; Chrome no; iOS siempre bien.
+- Solo da nombres *por máquina*: no existen subdominios
+  (=app.bluefin.local= no resuelve nunca).
+- El multicast no cruza subredes/VLANs ni repetidores que hagan NAT.
+- Para compartir un puerto: =python3 -m http.server 8000= (bindea
+  0.0.0.0) y abrir =http://bluefin.local:8000= desde el teléfono.
+  Bluefin ya tiene 1025-65535 abiertos en firewalld. Opcional,
+  publicar el servicio con un XML en =/etc/avahi/services/= (sirve
+  solo para descubrimiento, no para acceder).
+
+** 2. DNS local — nombre por servicio
+
+Un DNS siempre prendido (Pi-hole/AdGuard/dnsmasq, o las entradas DNS
+del propio router) mapea =jellyfin.home.arpa → 192.168.18.20= para
+toda la red. =home.arpa= está reservado para esto (RFC 8375). Es lo
+único que funciona igual en todos los dispositivos y apps.
+
+Si la máquina que sirve los servicios es intermitente (sale de la
+red a veces): =/etc/hosts= propio o entradas en el router, y *nunca*
+hacerla DNS primario de la red — al dormirse "se corta internet"
+en toda la casa.
+
+** 3. HTTPS local
+
+- Las CAs públicas no firman =.local= ni =home.arpa=.
+- Dominio propio (~10 USD/año) + Let's Encrypt por DNS-01 + Caddy =
+  confianza nativa en todos los dispositivos, cero config.
+- Sin comprar nada: CA local (mkcert o =tls internal= de Caddy) e
+  instalar el root en cada teléfono; en Android las apps no lo
+  confían, solo el browser.
+
+* Regla práctica
+
+mDNS para máquinas (gratis, ya funciona), DNS local para servicios,
+dominio propio solo si hace falta HTTPS de verdad.
